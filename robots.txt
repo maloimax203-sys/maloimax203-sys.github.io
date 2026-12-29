@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://maloimax203-sys.github.io/sitemap.xml
