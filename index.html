@@ -314,10 +314,10 @@
     </div>
     <form id="authForm" class="auth-form" autocomplete="off" novalidate>
       <label>Ник
-        <input id="authNick" name="nick" type="text" maxlength="16" placeholder="Например, ProGamer" autocomplete="username" spellcheck="false">
+        <input id="authNick" name="nick" type="text" maxlength="48" placeholder="Например, ProGamer или Маша" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false">
       </label>
       <label>Пароль
-        <input id="authPass" name="pass" type="password" maxlength="64" placeholder="Минимум 4 символа" autocomplete="current-password">
+        <input id="authPass" name="pass" type="password" maxlength="64" placeholder="Любой пароль (до 64 символов)" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false">
       </label>
       <div id="authError" class="auth-error" role="alert"></div>
       <button type="submit" id="authSubmit" class="btn primary auth-submit">Войти</button>
@@ -1044,16 +1044,23 @@ async function pbkdf2Hex(password, saltHex, iterations){
   const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', salt: hexToBytes(saltHex), iterations: iterations || 120000, hash: 'SHA-256' }, material, 256);
   return bytesToHex(new Uint8Array(bits));
 }
-function cleanNick(nick){ return String(nick || '').trim().replace(/\s+/g, ' '); }
+function cleanNick(nick){
+  let s = String(nick == null ? '' : nick);
+  try { s = s.normalize('NFC'); } catch (e) {}
+  return s.replace(/[\u200b-\u200d\ufeff]/g, '').replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim();
+}
+function nickLength(n){
+  try { return Array.from(n).length; } catch (e) { return n.length; }
+}
 function validateNick(nick){
   const n = cleanNick(nick);
-  if (n.length < 3 || n.length > 16) return 'Ник должен быть от 3 до 16 символов.';
-  if (!/^[A-Za-zА-Яа-яЁё0-9_\- ]+$/.test(n)) return 'В нике можно использовать буквы, цифры, пробел, _ и -.';
+  if (!n) return 'Введите ник.';
+  if (nickLength(n) > 24) return 'Ник слишком длинный (максимум 24 символа).';
   return '';
 }
 function validatePass(pass){
-  if (!pass || pass.length < 4) return 'Пароль должен быть минимум 4 символа.';
-  if (pass.length > 64) return 'Пароль слишком длинный (максимум 64).';
+  if (!pass) return 'Введите пароль.';
+  if (pass.length > 64) return 'Пароль слишком длинный (максимум 64 символа).';
   return '';
 }
 function escapeHtml(s){
@@ -1083,18 +1090,58 @@ function mergeEntries(a, b){
   });
   return out;
 }
+function entryCovers(entry, want){
+  if (!entry) return false;
+  for (let i = 0; i < GAME_IDS.length; i++) {
+    const game = GAME_IDS[i];
+    const wv = want.g ? (+want.g[game] || 0) : 0;
+    if (!wv) continue;
+    const ev = entry.g ? (+entry.g[game] || 0) : 0;
+    if (!ev || betterScore(game, wv, ev)) return false;
+  }
+  return true;
+}
 function sleep(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
 
 /* MantleDB: одно значение = один JSON-объект (до 64 КБ), namespace без регистрации. */
+const CLOUD_TIMEOUT = 7000;
 function cloudUrl(path){ return CLOUD_BASE + path; }
-async function cloudGet(path){
-  const res = await fetch(cloudUrl(path) + '?t=' + Date.now(), { cache: 'no-store' });
-  if (res.status === 404) return null;
-  if (!res.ok) throw new Error('HTTP ' + res.status);
-  try { return await res.json(); } catch (e) { throw new Error('Некорректный ответ облака'); }
+function cloudDetail(e){
+  const m = (e && e.message) ? String(e.message) : 'ошибка сети';
+  return /abort/i.test(m) ? 'таймаут' : m;
+}
+async function cloudFetch(url, opts){
+  const ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+  const timer = ctrl ? setTimeout(function(){ try { ctrl.abort(); } catch (e) {} }, CLOUD_TIMEOUT) : null;
+  try {
+    const o = Object.assign({}, opts || {});
+    if (ctrl) o.signal = ctrl.signal;
+    return await fetch(url, o);
+  } finally { if (timer) clearTimeout(timer); }
+}
+async function cloudGet(path, tries){
+  const total = tries || 2;
+  let lastErr = null;
+  for (let attempt = 0; attempt < total; attempt++) {
+    try {
+      const res = await cloudFetch(cloudUrl(path) + '?t=' + Date.now() + '_' + attempt, { cache: 'no-store' });
+      if (res.status === 404) return null;
+      if (!res.ok) {
+        lastErr = new Error('HTTP ' + res.status);
+        if ((res.status === 429 || res.status >= 500) && attempt < total - 1) { await sleep(400 * (attempt + 1)); continue; }
+        throw lastErr;
+      }
+      try { return await res.json(); }
+      catch (e) { lastErr = new Error('некорректный ответ облака'); if (attempt < total - 1) { await sleep(300); continue; } throw lastErr; }
+    } catch (e) {
+      lastErr = e;
+      if (attempt < total - 1) { await sleep(400); continue; }
+    }
+  }
+  throw lastErr || new Error('ошибка сети');
 }
 async function cloudSet(path, obj){
-  const res = await fetch(cloudUrl(path), {
+  const res = await cloudFetch(cloudUrl(path), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(obj)
@@ -1200,8 +1247,16 @@ const Cloud = {
     this._refreshing = p;
     return p;
   },
-  async fetchLb(){
-    return parseLb(await cloudGet(LB_PATH));
+  async fetchLb(tries){
+    return parseLb(await cloudGet(LB_PATH, tries));
+  },
+  async ensureEntry(uid, nick){
+    if (this.users[uid]) return;
+    try {
+      await this.queueUpdate(uid, function(base){
+        return base || { n: nick, g: {}, u: Date.now() };
+      });
+    } catch (e) {}
   },
   queueUpdate(uid, mutate){
     const self = this;
@@ -1221,11 +1276,10 @@ const Cloud = {
     let carry = null;
     for (let attempt = 0; attempt < 5; attempt++) {
       let users;
-      try { users = await this.fetchLb(); }
+      try { users = await this.fetchLb(1); }
       catch (e) { if (attempt === 4) throw e; await sleep(350 * (attempt + 1)); continue; }
       if (carry) {
         Object.keys(carry).forEach(function(k){
-          if (k === uid) return;
           users[k] = users[k] ? mergeEntries(users[k], carry[k]) : carry[k];
         });
       }
@@ -1234,20 +1288,23 @@ const Cloud = {
       try { await cloudSet(LB_PATH, { v: 1, users: users }); }
       catch (e) { if (attempt === 4) throw e; await sleep(350 * (attempt + 1)); continue; }
       let after = null;
-      try { after = await this.fetchLb(); } catch (e) {}
-      if (!after) {
-        const merged = Object.assign({}, this.users, users);
-        this.applyUsers(merged);
-        return next || merged[uid] || null;
+      for (let g = 0; g < 2 && !after; g++) {
+        try { after = await this.fetchLb(1); }
+        catch (e) { if (g === 0) await sleep(350); }
       }
+      if (!after) { if (attempt === 4) throw new Error('Не удалось проверить обновление рейтинга'); await sleep(350 * (attempt + 1)); continue; }
       const lost = {}; let lostAny = false;
       Object.keys(users).forEach(function(k){
         if (k === uid) return;
-        if (!after[k] || after[k].u < users[k].u) { lost[k] = users[k]; lostAny = true; }
+        if (!after[k] || after[k].u < users[k].u || !entryCovers(after[k], users[k])) { lost[k] = users[k]; lostAny = true; }
       });
-      const ownOk = next ? (after[uid] && after[uid].u >= next.u) : !after[uid];
+      const ownOk = next ? (!!after[uid] && after[uid].u >= next.u && entryCovers(after[uid], next)) : !after[uid];
       if (ownOk && !lostAny) { this.applyUsers(after); return after[uid] || next; }
-      carry = lostAny ? lost : carry;
+      const nextCarry = {};
+      Object.keys(lost).forEach(function(k){ nextCarry[k] = lost[k]; });
+      if (!ownOk && next) nextCarry[uid] = carry && carry[uid] ? mergeEntries(carry[uid], next) : next;
+      else if (carry && carry[uid]) nextCarry[uid] = carry[uid];
+      carry = Object.keys(nextCarry).length ? nextCarry : carry;
     }
     throw new Error('Не удалось обновить рейтинг');
   },
@@ -1309,7 +1366,7 @@ const Cloud = {
   /* Аккаунты лежат в 16 шардах acc-0…acc-f (по первому символу uid), чтобы не упираться в лимит 64 КБ. */
   async getAccount(uid){
     if (!isUid(uid)) return null;
-    const map = parseShard(await cloudGet(shardFor(uid)));
+    const map = parseShard(await cloudGet(shardFor(uid), 2));
     return map[uid] || null;
   },
   queueShardUpdate(shard, uid, mutate){
@@ -1324,7 +1381,7 @@ const Cloud = {
     let carry = null;
     for (let attempt = 0; attempt < 5; attempt++) {
       let map;
-      try { map = parseShard(await cloudGet(shard)); }
+      try { map = parseShard(await cloudGet(shard, 1)); }
       catch (e) { if (attempt === 4) throw e; await sleep(350 * (attempt + 1)); continue; }
       if (carry) {
         Object.keys(carry).forEach(function(k){
@@ -1337,8 +1394,11 @@ const Cloud = {
       try { await cloudSet(shard, { v: 1, u: map }); }
       catch (e) { if (attempt === 4) throw e; await sleep(350 * (attempt + 1)); continue; }
       let after = null;
-      try { after = parseShard(await cloudGet(shard)); } catch (e) {}
-      if (!after) return next || null;
+      for (let g = 0; g < 2 && !after; g++) {
+        try { after = parseShard(await cloudGet(shard, 1)); }
+        catch (e) { if (g === 0) await sleep(350); }
+      }
+      if (!after) { if (attempt === 4) throw new Error('Не удалось проверить сохранение аккаунта'); await sleep(350 * (attempt + 1)); continue; }
       const lost = {}; let lostAny = false;
       Object.keys(map).forEach(function(k){
         if (k === uid) return;
@@ -1365,18 +1425,33 @@ const Auth = {
   },
   uidFor(nl){ return sha256Hex('igroteka:' + nl).then(function(h){ return h.slice(0, 48); }); },
   record(){ return this.session ? Cloud.users[this.session.uid] : null; },
+  async passwordMatches(pass, rec){
+    try {
+      const h = await pbkdf2Hex(pass, rec.s, rec.it || 120000);
+      return h === rec.h;
+    } catch (e) { return false; }
+  },
+  async signInExisting(n, uid, rec){
+    this.setSession({ nick: rec.n || n, uid: uid });
+    await Cloud.ensureEntry(uid, rec.n || n);
+    await Cloud.mergeLocal();
+  },
   async register(nick, pass){
-    const err = validateNick(nick) || validatePass(pass); if (err) throw new Error(err);
+    const n = cleanNick(nick), p = String(pass == null ? '' : pass).trim();
+    const err = validateNick(n) || validatePass(p); if (err) throw new Error(err);
     if (!window.crypto || !crypto.subtle) throw new Error('Браузер не поддерживает шифрование. Откройте сайт по https.');
     await Cloud.whenSynced();
-    if (Cloud.status === 'offline') throw new Error('Нет связи с облаком. Проверьте интернет и попробуйте снова.');
-    const n = cleanNick(nick), uid = await this.uidFor(n.toLowerCase());
+    const uid = await this.uidFor(n.toLowerCase());
     let existing = null;
     try { existing = await Cloud.getAccount(uid); }
-    catch (e) { throw new Error('Нет связи с облаком. Проверьте интернет и попробуйте снова.'); }
-    if (existing || Cloud.users[uid]) throw new Error('Этот ник уже занят. Войдите или выберите другой.');
+    catch (e) { throw new Error('Нет связи с облаком (' + cloudDetail(e) + '). Проверьте интернет и попробуйте ещё раз.'); }
+    if (existing) {
+      /* Аккаунт уже есть. Если пароль совпадает (например, прошлая попытка оборвалась на полпути) — просто входим. */
+      if (await this.passwordMatches(p, existing)) { await this.signInExisting(n, uid, existing); return existing; }
+      throw new Error('Этот ник уже занят. Если это вы — войдите со своим паролем, иначе выберите другой ник.');
+    }
     const salt = randomHex(16);
-    const h = await pbkdf2Hex(pass, salt, 120000);
+    const h = await pbkdf2Hex(p, salt, 120000);
     const now = Date.now();
     const rec = { v: 1, n: n, h: h, s: salt, it: 120000, c: now };
     const shard = shardFor(uid);
@@ -1387,8 +1462,13 @@ const Auth = {
         if (base) return base;
         return rec;
       });
-    } catch (e) { throw new Error('Не удалось создать аккаунт. Попробуйте ещё раз.'); }
-    if (conflict) throw new Error('Этот ник уже занят. Войдите или выберите другой.');
+    } catch (e) { throw new Error('Не удалось создать аккаунт (' + cloudDetail(e) + '). Попробуйте ещё раз.'); }
+    if (conflict) {
+      let acc = null;
+      try { acc = await Cloud.getAccount(uid); } catch (e) {}
+      if (acc && await this.passwordMatches(p, acc)) { await this.signInExisting(n, uid, acc); return acc; }
+      throw new Error('Этот ник уже занят. Если это вы — войдите со своим паролем, иначе выберите другой ник.');
+    }
     try {
       await Cloud.queueUpdate(uid, function(){ return { n: n, g: {}, u: Date.now() }; });
     } catch (e) {
@@ -1397,36 +1477,28 @@ const Auth = {
           return (base && base.h === rec.h && base.c === rec.c) ? null : base;
         });
       } catch (e2) {}
-      throw new Error('Не удалось создать аккаунт. Попробуйте ещё раз.');
+      throw new Error('Не удалось создать аккаунт (' + cloudDetail(e) + '). Попробуйте ещё раз.');
     }
     this.setSession({ nick: n, uid: uid });
     await Cloud.mergeLocal();
     return rec;
   },
   async login(nick, pass){
-    if (!cleanNick(nick)) throw new Error('Введите ник.');
-    if (!pass) throw new Error('Введите пароль.');
+    const n = cleanNick(nick), raw = String(pass == null ? '' : pass);
+    if (!n) throw new Error('Введите ник.');
+    if (!raw) throw new Error('Введите пароль.');
     if (!window.crypto || !crypto.subtle) throw new Error('Браузер не поддерживает шифрование. Откройте сайт по https.');
     await Cloud.whenSynced();
-    if (Cloud.status === 'offline') throw new Error('Нет связи с облаком. Проверьте интернет и попробуйте снова.');
-    const n = cleanNick(nick), uid = await this.uidFor(n.toLowerCase());
+    const uid = await this.uidFor(n.toLowerCase());
     let rec = null;
     try { rec = await Cloud.getAccount(uid); }
-    catch (e) { throw new Error('Нет связи с облаком. Проверьте интернет и попробуйте снова.'); }
+    catch (e) { throw new Error('Нет связи с облаком (' + cloudDetail(e) + '). Проверьте интернет и попробуйте ещё раз.'); }
     if (!rec) throw new Error('Игрок с таким ником не найден. Зарегистрируйтесь.');
-    const h = await pbkdf2Hex(pass, rec.s, rec.it || 120000);
-    if (h !== rec.h) throw new Error('Неверный пароль.');
-    this.setSession({ nick: rec.n || n, uid: uid });
-    if (!Cloud.users[uid]) {
-      const nickName = rec.n || n;
-      try {
-        await Cloud.queueUpdate(uid, function(base){
-          if (base) return base;
-          return { n: nickName, g: {}, u: Date.now() };
-        });
-      } catch (e) {}
-    }
-    await Cloud.mergeLocal();
+    let ok = await this.passwordMatches(raw, rec);
+    const trimmed = raw.trim();
+    if (!ok && trimmed !== raw) ok = await this.passwordMatches(trimmed, rec);
+    if (!ok) throw new Error('Неверный пароль.');
+    await this.signInExisting(n, uid, rec);
     return rec;
   },
   logout(){ this.setSession(null); toast('Вы вышли из аккаунта'); }
@@ -1491,7 +1563,7 @@ function renderCards(){
 
 /* ---------- аккаунт и рейтинг: интерфейс ---------- */
 const authOverlay = $('#authOverlay'), boardOverlay = $('#boardOverlay');
-let authMode = 'login', authBusy = false, toastTimer = null, boardCat = 'total';
+let authMode = 'login', authBusy = false, authSeq = 0, toastTimer = null, boardCat = 'total';
 
 function toast(msg){
   const t = $('#toast'); if (!t) return;
@@ -1623,33 +1695,48 @@ function openAuth(mode){
     setTimeout(function(){ const el = $('#authNick'); if (el && !el.value) el.focus(); }, 60);
   }
 }
-function closeAuth(){ authOverlay.classList.add('hidden'); syncBodyLock(); }
+function closeAuth(){
+  authSeq++; authBusy = false;
+  authOverlay.classList.add('hidden'); syncBodyLock();
+  const btn = $('#authSubmit');
+  if (btn) { btn.disabled = false; btn.textContent = authMode === 'register' ? 'Зарегистрироваться' : 'Войти'; }
+  const errEl = $('#authError'); if (errEl) { errEl.textContent = ''; errEl.className = 'auth-error'; }
+}
 
 async function submitAuth(e){
   if (e) e.preventDefault();
   if (authBusy) return;
+  const seq = ++authSeq, mode = authMode;
   const nick = $('#authNick').value, pass = $('#authPass').value;
   const errEl = $('#authError'); errEl.className = 'auth-error'; errEl.textContent = '';
   const btn = $('#authSubmit');
   authBusy = true; btn.disabled = true;
-  btn.textContent = authMode === 'register' ? 'Создаём аккаунт…' : 'Проверяем…';
+  btn.textContent = mode === 'register' ? 'Создаём аккаунт…' : 'Проверяем…';
+  let session = null, rec = null;
   try {
-    if (authMode === 'register') await Auth.register(nick, pass);
+    if (mode === 'register') await Auth.register(nick, pass);
     else await Auth.login(nick, pass);
-    const s = Auth.session;
-    const rec = Auth.record();
-    errEl.className = 'auth-error ok';
-    errEl.textContent = authMode === 'register' ? 'Аккаунт создан! Вы вошли как ' + s.nick : 'С возвращением, ' + s.nick + '!';
-    toast((authMode === 'register' ? '🎉 Аккаунт создан: ' : '👋 С возвращением, ') + s.nick + '!');
-    $('#authPass').value = '';
-    authBusy = false;
-    setTimeout(function(){ closeAuth(); if (rec && rec.g && gamePoints(rec.g) === 0) toast('Играйте — ваши рекорды появятся в рейтинге'); }, 650);
+    session = Auth.session;
+    rec = Auth.record();
   } catch (err) {
+    if (seq !== authSeq) return;
     errEl.textContent = (err && err.message) ? err.message : 'Что-то пошло не так. Попробуйте ещё раз.';
     btn.disabled = false;
-    btn.textContent = authMode === 'register' ? 'Зарегистрироваться' : 'Войти';
+    btn.textContent = mode === 'register' ? 'Зарегистрироваться' : 'Войти';
     authBusy = false;
+    return;
   }
+  if (seq !== authSeq) return;
+  const nickShown = session ? session.nick : '';
+  errEl.className = 'auth-error ok';
+  errEl.textContent = mode === 'register' ? 'Аккаунт создан! Вы вошли как ' + nickShown : 'С возвращением, ' + nickShown + '!';
+  toast((mode === 'register' ? '🎉 Аккаунт создан: ' : '👋 С возвращением, ') + nickShown + '!');
+  $('#authPass').value = '';
+  setTimeout(function(){
+    if (seq !== authSeq) return;
+    closeAuth();
+    if (rec && rec.g && gamePoints(rec.g) === 0) toast('Играйте — ваши рекорды появятся в рейтинге');
+  }, 650);
 }
 
 /* ---------- обработчики ---------- */
@@ -1666,7 +1753,7 @@ $('#boardTabs').addEventListener('click', function(e){
 $('#authBtn').addEventListener('click', function(){ openAuth('login'); });
 $('#authCloseBtn').addEventListener('click', closeAuth);
 $('#authTabs').addEventListener('click', function(e){
-  const b = e.target.closest('button[data-mode]'); if (!b) return;
+  const b = e.target.closest('button[data-mode]'); if (!b || authBusy) return;
   setAuthMode(b.dataset.mode); b.blur();
   if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) { const el = $('#authNick'); if (el) el.focus(); }
 });
