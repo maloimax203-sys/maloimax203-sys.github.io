@@ -3,12 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Игротека — мини-игры онлайн: Змейка, 2048, Крестики-нолики, Найди пару, Птичка</title>
-<meta name="description" content="Игротека — 5 бесплатных мини-игр в браузере: Змейка, 2048, Найди пару, Крестики-нолики и Птичка. Играть онлайн без скачивания и регистрации, рекорды сохраняются.">
-<meta name="keywords" content="игры онлайн, мини-игры, бесплатные игры, змейка, 2048, найди пару, крестики-нолики, птичка, flappy bird, играть в браузере">
+<title>Игротека — мини-игры онлайн с общим рейтингом: Змейка, 2048, Крестики-нолики, Найди пару, Птичка</title>
+<meta name="description" content="Игротека — 5 бесплатных мини-игр в браузере: Змейка, 2048, Найди пару, Крестики-нолики и Птичка. Регистрация по нику и паролю, общий рейтинг всех игроков. Играть онлайн без скачивания.">
+<meta name="keywords" content="игры онлайн, мини-игры, бесплатные игры, змейка, 2048, найди пару, крестики-нолики, птичка, flappy bird, играть в браузере, рейтинг игроков, рекорды, соревнование">
 <meta name="robots" content="index, follow">
-<meta property="og:title" content="Игротека — мини-игры онлайн">
-<meta property="og:description" content="5 бесплатных игр в одном месте: Змейка, 2048, Найди пару, Крестики-нолики и Птичка. Без скачивания и регистрации.">
+<meta property="og:title" content="Игротека — мини-игры онлайн с общим рейтингом">
+<meta property="og:description" content="5 бесплатных игр в одном месте: Змейка, 2048, Найди пару, Крестики-нолики и Птичка. Регистрируйтесь по нику и паролю и соревнуйтесь в общем рейтинге.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://maloimax203-sys.github.io/">
 <link rel="canonical" href="https://maloimax203-sys.github.io/">
@@ -184,11 +184,74 @@
 
   @media (max-width:600px){
     .hero{padding:38px 0 26px}
-    .top-note{display:none}
     .modal{padding:14px 14px 12px; border-radius:20px}
     .stage{min-height:380px}
     .hud-pill{min-width:64px; padding:5px 10px}
     .modal-head h2{font-size:17px; flex-basis:100%; order:3; text-align:center}
+  }
+
+  /* ---------- top actions / auth ---------- */
+  .top-actions{display:flex; align-items:center; gap:8px; flex-wrap:wrap; justify-content:flex-end}
+  .top-btn{display:inline-flex; align-items:center; gap:6px; padding:8px 14px; border-radius:999px; border:1px solid var(--line);
+    background:rgba(255,255,255,.05); color:var(--text); font-family:inherit; font-weight:700; font-size:13.5px; cursor:pointer;
+    transition:background .15s, border-color .15s, transform .15s; white-space:nowrap}
+  .top-btn:hover{background:rgba(255,255,255,.1); border-color:rgba(139,92,246,.5)}
+  .top-btn-auth{background:linear-gradient(135deg,#7c3aed,#06b6d4); border-color:transparent; color:#fff}
+  .top-btn-auth:hover{filter:brightness(1.12); background:linear-gradient(135deg,#7c3aed,#06b6d4); border-color:transparent}
+  .top-btn-sm{padding:6px 11px; font-size:12.5px}
+  .user-box{display:flex; align-items:center; gap:6px}
+  .user-box.hidden{display:none}
+  .user-chip{display:inline-flex; align-items:center; gap:6px; max-width:170px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+    padding:7px 12px; border-radius:999px; background:rgba(52,211,153,.14); border:1px solid rgba(52,211,153,.4); color:#a7f3d0; font-weight:700; font-size:13.5px}
+  .hidden{display:none !important}
+  .hero-btns{display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-top:22px}
+  .hero-btns .btn{padding:12px 22px; font-size:15px}
+
+  /* ---------- auth & leaderboard modals ---------- */
+  .modal.slim{width:min(430px, 100%)}
+  .modal.wide{width:min(720px, 100%)}
+  .auth-tabs, .board-tabs{display:flex; gap:6px; flex-wrap:wrap}
+  .auth-tabs button, .board-tabs button{padding:8px 14px; border-radius:999px; border:1px solid var(--line); background:rgba(255,255,255,.05);
+    color:var(--muted); font-family:inherit; font-weight:700; font-size:13px; cursor:pointer; transition:background .15s, color .15s}
+  .auth-tabs button.active, .board-tabs button.active{background:linear-gradient(135deg,#7c3aed,#06b6d4); border-color:transparent; color:#fff}
+  .auth-form{display:flex; flex-direction:column; gap:12px}
+  .auth-form label{display:flex; flex-direction:column; gap:6px; font-size:13px; font-weight:700; color:var(--muted)}
+  .auth-form input{padding:12px 14px; border-radius:12px; border:1px solid var(--line); background:rgba(255,255,255,.05);
+    color:var(--text); font-family:inherit; font-size:15px; outline:none; transition:border-color .15s, background .15s}
+  .auth-form input:focus{border-color:rgba(139,92,246,.7); background:rgba(255,255,255,.08)}
+  .auth-error{min-height:20px; font-size:13px; color:#fda4af; font-weight:600; line-height:1.4}
+  .auth-error.ok{color:#6ee7b7}
+  .auth-submit{width:100%; padding:12px 20px; font-size:15px}
+  .auth-submit:disabled{opacity:.6; cursor:default}
+  .auth-note{font-size:12px; color:var(--muted); line-height:1.5; border-top:1px solid var(--line); padding-top:12px}
+  .board-status{font-size:12.5px; color:var(--muted); font-weight:600; white-space:nowrap}
+  .board-list{display:flex; flex-direction:column; gap:6px; min-height:170px}
+  .board-empty{padding:34px 12px; text-align:center; color:var(--muted); font-size:14px; line-height:1.6}
+  .board-row{display:grid; grid-template-columns:44px 1fr auto; align-items:center; gap:10px; padding:10px 14px; border-radius:12px;
+    background:rgba(255,255,255,.035); border:1px solid transparent}
+  .board-row.me{border-color:rgba(52,211,153,.5); background:rgba(52,211,153,.08)}
+  .board-row.top1{background:linear-gradient(90deg, rgba(251,191,36,.16), rgba(255,255,255,.03)); border-color:rgba(251,191,36,.35)}
+  .board-row.top2{background:linear-gradient(90deg, rgba(203,213,225,.12), rgba(255,255,255,.03))}
+  .board-row.top3{background:linear-gradient(90deg, rgba(251,146,60,.12), rgba(255,255,255,.03))}
+  .board-rank{font-weight:800; font-size:15px; text-align:center; color:var(--muted)}
+  .board-name{font-weight:700; font-size:15px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+  .board-name small{display:block; font-weight:500; font-size:11.5px; color:var(--muted); margin-top:2px}
+  .board-val{text-align:right; font-weight:800; font-size:16px; font-variant-numeric:tabular-nums}
+  .board-val small{display:block; font-weight:600; font-size:11.5px; color:var(--muted); margin-top:2px}
+  .board-me-tag{display:inline-block; margin-left:6px; font-size:10px; padding:2px 6px; border-radius:999px; background:rgba(52,211,153,.2); color:#6ee7b7; font-weight:800; vertical-align:middle}
+
+  /* ---------- toast ---------- */
+  .toast{position:fixed; left:50%; bottom:26px; transform:translate(-50%, 20px); z-index:99; max-width:92vw;
+    background:rgba(15,23,42,.96); border:1px solid rgba(139,92,246,.45); color:var(--text); padding:11px 18px; border-radius:12px;
+    font-size:13.5px; font-weight:600; box-shadow:0 18px 40px -12px rgba(0,0,0,.7); opacity:0; pointer-events:none; transition:opacity .2s, transform .2s; text-align:center}
+  .toast.show{opacity:1; transform:translate(-50%, 0)}
+
+  @media (max-width:640px){
+    .topbar-in{height:auto; min-height:60px; padding:8px 0; flex-wrap:wrap}
+    .top-actions{gap:6px}
+    .top-btn{padding:7px 10px; font-size:12.5px}
+    .user-chip{max-width:96px; padding:6px 10px; font-size:12.5px}
+    .board-row{grid-template-columns:36px 1fr auto; padding:9px 10px}
   }
 </style>
 </head>
@@ -198,15 +261,26 @@
 <header class="topbar">
   <div class="wrap topbar-in">
     <a class="logo" href="#" id="logoLink">🎮 <span>Игротека</span></a>
-    <span class="top-note">5 игр · офлайн · бесплатно</span>
+    <div class="top-actions">
+      <button type="button" id="boardBtn" class="top-btn">🏆 Рейтинг</button>
+      <button type="button" id="authBtn" class="top-btn top-btn-auth">👤 Войти</button>
+      <div id="userBox" class="user-box hidden">
+        <span class="user-chip" id="userChip"></span>
+        <button type="button" id="logoutBtn" class="top-btn top-btn-sm">Выйти</button>
+      </div>
+    </div>
   </div>
 </header>
 
 <main class="wrap">
   <section class="hero">
     <div class="badge">🕹️ Мини-игры прямо в браузере</div>
-    <h1>Играй <span class="grad">без скачиваний</span><br>и регистрации</h1>
-    <p>Пять классических игр в одном файле. Рекорды сохраняются в вашем браузере, интернет не нужен.</p>
+    <h1>Играй <span class="grad">и соревнуйся</span><br>с другими игроками</h1>
+    <p>Пять классических игр в одном месте. Зарегистрируйся по нику и паролю — рекорды попадут в общий рейтинг всех игроков.</p>
+    <div class="hero-btns">
+      <button type="button" class="btn primary" id="heroPlayBtn">🎮 Играть</button>
+      <button type="button" class="btn" id="heroBoardBtn">🏆 Рейтинг игроков</button>
+    </div>
   </section>
   <section class="grid" id="gameGrid"></section>
 </main>
@@ -227,6 +301,52 @@
     <div id="hint" class="hint"></div>
   </div>
 </div>
+
+<div id="authOverlay" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+  <div class="modal slim" id="authModal">
+    <div class="modal-head">
+      <button type="button" id="authCloseBtn" class="back-btn">← Назад</button>
+      <h2 id="authTitle">Аккаунт игрока</h2>
+    </div>
+    <div class="auth-tabs" id="authTabs">
+      <button type="button" data-mode="login" class="active">Вход</button>
+      <button type="button" data-mode="register">Регистрация</button>
+    </div>
+    <form id="authForm" class="auth-form" autocomplete="off" novalidate>
+      <label>Ник
+        <input id="authNick" name="nick" type="text" maxlength="16" placeholder="Например, ProGamer" autocomplete="username" spellcheck="false">
+      </label>
+      <label>Пароль
+        <input id="authPass" name="pass" type="password" maxlength="64" placeholder="Минимум 4 символа" autocomplete="current-password">
+      </label>
+      <div id="authError" class="auth-error" role="alert"></div>
+      <button type="submit" id="authSubmit" class="btn primary auth-submit">Войти</button>
+    </form>
+    <div class="auth-note">Ник и пароль придумываете сами. Пароль хранится только в виде хеша. Не используйте важные пароли — защита упрощённая.</div>
+  </div>
+</div>
+
+<div id="boardOverlay" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="boardTitle">
+  <div class="modal wide">
+    <div class="modal-head">
+      <button type="button" id="boardCloseBtn" class="back-btn">← Назад</button>
+      <h2 id="boardTitle">🏆 Рейтинг игроков</h2>
+      <span id="boardStatus" class="board-status"></span>
+    </div>
+    <div class="board-tabs" id="boardTabs">
+      <button type="button" data-cat="total" class="active">Общий зачёт</button>
+      <button type="button" data-cat="snake">🐍 Змейка</button>
+      <button type="button" data-cat="g2048">🔢 2048</button>
+      <button type="button" data-cat="flappy">🐤 Птичка</button>
+      <button type="button" data-cat="mem">🧠 Память</button>
+      <button type="button" data-cat="ttt">❌ Крестики-нолики</button>
+    </div>
+    <div class="board-list" id="boardList"></div>
+    <div class="hint" id="boardHint">Играйте под своим ником — новые рекорды автоматически попадают в таблицу.</div>
+  </div>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
 
 <script>
 (function(){
@@ -346,7 +466,7 @@ GAMES.snake = {
     function gameOver(){
       alive = false; clearTimeout(timer); timer = null;
       const isRecord = score > best;
-      if (isRecord) { best = score; store.set('gz_snake_best', best); }
+      if (isRecord) { best = score; store.set('gz_snake_best', best); Cloud.submit('snake', score); }
       hud.setBest(best || '—'); refreshBests();
       showOver(stage, {
         title: 'Игра окончена',
@@ -493,10 +613,11 @@ GAMES.g2048 = {
       if (!moved) return;
       grid = next;
       score += add.v; hud.setScore(score);
-      if (score > best) { best = score; store.set('gz_2048_best', best); hud.setBest(best); }
-      spawn(); render(); refreshBests();
+      if (score > best) { best = score; store.set('gz_2048_best', best); hud.setBest(best); refreshBests(); }
+      spawn(); render();
       if (!won && grid.some(r => r.some(v => v >= 2048))) {
         won = true; locked = true;
+        Cloud.submit('g2048', score);
         showOver(stage, {
           title: '🎉 2048!', sub: 'Вы собрали плитку 2048! Счёт: ' + score,
           buttons: [
@@ -510,6 +631,7 @@ GAMES.g2048 = {
     }
     function endGame(){
       over = true;
+      Cloud.submit('g2048', score);
       showOver(stage, { title: 'Игра окончена', sub: 'Счёт: ' + score, buttons: [{ label: 'Играть снова', primary: true, onClick: reset }] });
     }
     function reset(){
@@ -589,7 +711,7 @@ GAMES.memory = {
           matched++; open = [];
           if (matched === EMOJI.length) {
             const isRecord = !best || moves < best;
-            if (isRecord) { best = moves; store.set('gz_mem_best', best); hud.setBest(best); }
+            if (isRecord) { best = moves; store.set('gz_mem_best', best); hud.setBest(best); Cloud.submit('mem', moves); }
             refreshBests();
             timer = setTimeout(() => {
               showOver(stage, {
@@ -692,7 +814,7 @@ GAMES.ttt = {
       finished = true; busy = false;
       if (res.p === 'X') {
         wins++; let streak = store.get('gz_ttt_current', 0) + 1;
-        store.set('gz_ttt_wins', wins); store.set('gz_ttt_current', streak);
+        store.set('gz_ttt_wins', wins); store.set('gz_ttt_current', streak); Cloud.submit('ttt', wins);
         if (streak > (store.get('gz_ttt_best', 0))) store.set('gz_ttt_best', streak);
         hud.setScore(wins, 'Победы'); hud.setBest(streak, 'Серия');
         statusEl.textContent = 'Вы выиграли! 🎉'; res.line.forEach(i => cells[i].classList.add('win'));
@@ -785,7 +907,7 @@ GAMES.flappy = {
       state = 'over';
       cancelAnimationFrame(raf);
       const isRecord = score > best;
-      if (isRecord) { best = score; store.set('gz_flappy_best', best); hud.setBest(best); }
+      if (isRecord) { best = score; store.set('gz_flappy_best', best); hud.setBest(best); Cloud.submit('flappy', score); }
       refreshBests();
       showOver(stage, {
         title: 'Упс! 💥', sub: 'Счёт: ' + score + (isRecord ? ' · новый рекорд! 🏆' : ''),
@@ -891,6 +1013,426 @@ GAMES.flappy = {
   }
 };
 
+/* ===================== ОБЛАКО (MantleDB) + АККАУНТЫ ===================== */
+const CLOUD_BASE = 'https://mantledb.sh/v2/igroteka-main-7f3c9a2e/';
+const LB_PATH = 'lb';
+const ACC_PREFIX = 'acc-';
+const GAME_IDS = ['snake', 'g2048', 'mem', 'ttt', 'flappy'];
+
+function bytesToHex(bytes){
+  let s = '';
+  for (let i = 0; i < bytes.length; i++) s += bytes[i].toString(16).padStart(2, '0');
+  return s;
+}
+function hexToBytes(hex){
+  const out = new Uint8Array(hex.length / 2);
+  for (let i = 0; i < out.length; i++) out[i] = parseInt(hex.substr(i * 2, 2), 16);
+  return out;
+}
+function randomHex(nbytes){
+  const a = new Uint8Array(nbytes);
+  if (window.crypto && crypto.getRandomValues) crypto.getRandomValues(a);
+  else for (let i = 0; i < nbytes; i++) a[i] = Math.floor(Math.random() * 256);
+  return bytesToHex(a);
+}
+async function sha256Hex(str){
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+  return bytesToHex(new Uint8Array(buf));
+}
+async function pbkdf2Hex(password, saltHex, iterations){
+  const material = await crypto.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveBits']);
+  const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', salt: hexToBytes(saltHex), iterations: iterations || 120000, hash: 'SHA-256' }, material, 256);
+  return bytesToHex(new Uint8Array(bits));
+}
+function cleanNick(nick){ return String(nick || '').trim().replace(/\s+/g, ' '); }
+function validateNick(nick){
+  const n = cleanNick(nick);
+  if (n.length < 3 || n.length > 16) return 'Ник должен быть от 3 до 16 символов.';
+  if (!/^[A-Za-zА-Яа-яЁё0-9_\- ]+$/.test(n)) return 'В нике можно использовать буквы, цифры, пробел, _ и -.';
+  return '';
+}
+function validatePass(pass){
+  if (!pass || pass.length < 4) return 'Пароль должен быть минимум 4 символа.';
+  if (pass.length > 64) return 'Пароль слишком длинный (максимум 64).';
+  return '';
+}
+function escapeHtml(s){
+  return String(s).replace(/[&<>"']/g, function(c){ return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]; });
+}
+function gamePoints(g){
+  g = g || {};
+  const snake = +g.snake || 0, g2048 = +g.g2048 || 0, flappy = +g.flappy || 0, ttt = +g.ttt || 0, mem = +g.mem || 0;
+  const memPts = mem ? Math.max(0, 60 - mem) : 0;
+  return snake + Math.round(g2048 / 10) + flappy * 5 + ttt * 10 + memPts;
+}
+function betterScore(game, value, cur){
+  value = +value || 0; cur = +cur || 0;
+  if (!value) return false;
+  if (!cur) return true;
+  return game === 'mem' ? value < cur : value > cur;
+}
+function mergeEntries(a, b){
+  a = a || {}; b = b || {};
+  const out = { n: (b.n || a.n || 'Игрок'), g: {}, u: Math.max(+a.u || 0, +b.u || 0) };
+  GAME_IDS.forEach(function(game){
+    const av = a.g ? (+a.g[game] || 0) : 0;
+    const bv = b.g ? (+b.g[game] || 0) : 0;
+    let v = av;
+    if (bv && betterScore(game, bv, v)) v = bv;
+    if (v) out.g[game] = v;
+  });
+  return out;
+}
+function sleep(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
+
+/* MantleDB: одно значение = один JSON-объект (до 64 КБ), namespace без регистрации. */
+function cloudUrl(path){ return CLOUD_BASE + path; }
+async function cloudGet(path){
+  const res = await fetch(cloudUrl(path) + '?t=' + Date.now(), { cache: 'no-store' });
+  if (res.status === 404) return null;
+  if (!res.ok) throw new Error('HTTP ' + res.status);
+  try { return await res.json(); } catch (e) { throw new Error('Некорректный ответ облака'); }
+}
+async function cloudSet(path, obj){
+  const res = await fetch(cloudUrl(path), {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(obj)
+  });
+  let data = null;
+  try { data = await res.json(); } catch (e) {}
+  if (!res.ok || !data || data.success !== true) throw new Error('HTTP ' + res.status);
+  return true;
+}
+
+function normalizeEntry(e){
+  if (!e || typeof e !== 'object' || typeof e.n !== 'string' || !e.n.trim()) return null;
+  const g = {};
+  if (e.g && typeof e.g === 'object') {
+    GAME_IDS.forEach(function(game){ const v = +e.g[game] || 0; if (v > 0) g[game] = v; });
+  }
+  return { n: e.n, g: g, u: +e.u || 0 };
+}
+function parseLb(obj){
+  const out = {};
+  const users = obj && obj.users;
+  if (!users || typeof users !== 'object') return out;
+  Object.keys(users).forEach(function(uid){
+    if (!isUid(uid)) return;
+    const e = normalizeEntry(users[uid]);
+    if (e) out[uid] = e;
+  });
+  return out;
+}
+function isUid(uid){ return typeof uid === 'string' && /^[0-9a-f]{48}$/.test(uid); }
+function shardFor(uid){ return ACC_PREFIX + uid.charAt(0); }
+function normalizeAccount(rec){
+  if (!rec || typeof rec !== 'object') return null;
+  if (typeof rec.n !== 'string' || !rec.n.trim()) return null;
+  if (typeof rec.h !== 'string' || !/^[0-9a-f]{64}$/.test(rec.h)) return null;
+  if (typeof rec.s !== 'string' || !/^[0-9a-f]{32}$/.test(rec.s)) return null;
+  return { v: 1, n: rec.n, h: rec.h, s: rec.s, it: +rec.it || 120000, c: +rec.c || 0 };
+}
+function parseShard(obj){
+  const out = {};
+  const users = obj && obj.u;
+  if (!users || typeof users !== 'object') return out;
+  Object.keys(users).forEach(function(uid){
+    if (!isUid(uid)) return;
+    const rec = normalizeAccount(users[uid]);
+    if (rec) out[uid] = rec;
+  });
+  return out;
+}
+
+const Cloud = {
+  synced: false, status: 'idle', users: {}, _listeners: [], _refreshing: null, _timer: null,
+  _queue: Promise.resolve(), _version: 0, _shardQueues: {},
+  anyUp(){ return this.status === 'online' && this.synced; },
+  init(){
+    if (this._timer) return;
+    const self = this;
+    this.setStatus('connecting');
+    this.refresh();
+    this._timer = setInterval(function(){ if (!document.hidden) self.refresh(); }, 60000);
+    document.addEventListener('visibilitychange', function(){ if (!document.hidden) self.refresh(); });
+  },
+  onChange(fn){ this._listeners.push(fn); },
+  emit(){ this._listeners.forEach(function(fn){ try { fn(); } catch (e) {} }); },
+  setStatus(s){ if (this.status === s) return; this.status = s; this.emit(); },
+  whenSynced(){
+    const self = this;
+    if (this.synced) return Promise.resolve();
+    return new Promise(function(resolve){
+      let done = false;
+      const finish = function(){ if (done) return; done = true; clearInterval(t); clearTimeout(fallback); resolve(); };
+      const t = setInterval(function(){ if (self.synced) finish(); }, 60);
+      const fallback = setTimeout(finish, 12000);
+    });
+  },
+  applyUsers(users){
+    this.users = users || {};
+    this.synced = true;
+    this.status = 'online';
+    this.emit();
+  },
+  refresh(){
+    const self = this;
+    if (this._refreshing) return this._refreshing;
+    const v0 = this._version;
+    const p = (async function(){
+      try {
+        const obj = await cloudGet(LB_PATH);
+        if (self._version !== v0) return false;
+        self.applyUsers(parseLb(obj));
+        return true;
+      } catch (e) {
+        if (self._version === v0) {
+          self.synced = true;
+          self.status = 'offline';
+          self.emit();
+        }
+        return false;
+      } finally {
+        if (self._refreshing === p) self._refreshing = null;
+      }
+    })();
+    this._refreshing = p;
+    return p;
+  },
+  async fetchLb(){
+    return parseLb(await cloudGet(LB_PATH));
+  },
+  queueUpdate(uid, mutate){
+    const self = this;
+    this._version++;
+    const run = function(){ return self.updateEntry(uid, mutate); };
+    const p = this._queue.catch(function(){}).then(run).then(function(v){
+      self._version++;
+      return v;
+    }, function(e){
+      self._version++;
+      throw e;
+    });
+    this._queue = p.catch(function(){});
+    return p;
+  },
+  async updateEntry(uid, mutate){
+    let carry = null;
+    for (let attempt = 0; attempt < 5; attempt++) {
+      let users;
+      try { users = await this.fetchLb(); }
+      catch (e) { if (attempt === 4) throw e; await sleep(350 * (attempt + 1)); continue; }
+      if (carry) {
+        Object.keys(carry).forEach(function(k){
+          if (k === uid) return;
+          users[k] = users[k] ? mergeEntries(users[k], carry[k]) : carry[k];
+        });
+      }
+      const next = mutate(users[uid] || null);
+      if (next) users[uid] = next;
+      try { await cloudSet(LB_PATH, { v: 1, users: users }); }
+      catch (e) { if (attempt === 4) throw e; await sleep(350 * (attempt + 1)); continue; }
+      let after = null;
+      try { after = await this.fetchLb(); } catch (e) {}
+      if (!after) {
+        const merged = Object.assign({}, this.users, users);
+        this.applyUsers(merged);
+        return next || merged[uid] || null;
+      }
+      const lost = {}; let lostAny = false;
+      Object.keys(users).forEach(function(k){
+        if (k === uid) return;
+        if (!after[k] || after[k].u < users[k].u) { lost[k] = users[k]; lostAny = true; }
+      });
+      const ownOk = next ? (after[uid] && after[uid].u >= next.u) : !after[uid];
+      if (ownOk && !lostAny) { this.applyUsers(after); return after[uid] || next; }
+      carry = lostAny ? lost : carry;
+    }
+    throw new Error('Не удалось обновить рейтинг');
+  },
+  submit(game, value){
+    const s = Auth.session; if (!s || !s.uid || !value) return;
+    value = +value || 0; if (!value) return;
+    const ownKnown = this.users[s.uid] || null;
+    const cur = ownKnown && ownKnown.g ? (+ownKnown.g[game] || 0) : 0;
+    if (!betterScore(game, value, cur)) return;
+    const one = {}; one[game] = value;
+    const now = Math.max(Date.now(), ((ownKnown && ownKnown.u) || 0) + 1);
+    const optimistic = mergeEntries(ownKnown || { n: s.nick, g: {}, u: 0 }, { n: s.nick, g: one, u: now });
+    optimistic.u = now;
+    this.users[s.uid] = optimistic; this.emit();
+    this.queueUpdate(s.uid, function(base){
+      const b = base || { n: s.nick, g: {}, u: 0 };
+      const m = mergeEntries(b, { n: s.nick, g: one, u: Date.now() });
+      m.u = Math.max(Date.now(), (b.u || 0) + 1);
+      return m;
+    }).then(function(){
+      toast('🏆 Новый рекорд отправлен в рейтинг!');
+    }).catch(function(){
+      toast('Рекорд сохранён. Отправим в рейтинг, когда появится связь.');
+    });
+  },
+  async mergeLocal(){
+    const s = Auth.session; if (!s || !s.uid) return;
+    const own = this.users[s.uid] || { n: s.nick, g: {}, u: 0 };
+    const g = own.g || {};
+    if ((+g.snake || 0) > store.get('gz_snake_best', 0)) store.set('gz_snake_best', +g.snake);
+    if ((+g.g2048 || 0) > store.get('gz_2048_best', 0)) store.set('gz_2048_best', +g.g2048);
+    if ((+g.flappy || 0) > store.get('gz_flappy_best', 0)) store.set('gz_flappy_best', +g.flappy);
+    const cm = +g.mem || 0, lm = store.get('gz_mem_best', 0);
+    if (cm && (!lm || cm < lm)) store.set('gz_mem_best', cm);
+    if ((+g.ttt || 0) > store.get('gz_ttt_wins', 0)) store.set('gz_ttt_wins', +g.ttt);
+    refreshBests();
+    const upd = {};
+    const local = {
+      snake: +store.get('gz_snake_best', 0) || 0, g2048: +store.get('gz_2048_best', 0) || 0,
+      flappy: +store.get('gz_flappy_best', 0) || 0, mem: +store.get('gz_mem_best', 0) || 0,
+      ttt: +store.get('gz_ttt_wins', 0) || 0
+    };
+    GAME_IDS.forEach(function(game){ if (local[game] && betterScore(game, local[game], +g[game] || 0)) upd[game] = local[game]; });
+    if (!Object.keys(upd).length) return;
+    const now = Math.max(Date.now(), (own.u || 0) + 1);
+    const optimistic = mergeEntries(own, { n: s.nick, g: upd, u: now });
+    optimistic.u = now;
+    this.users[s.uid] = optimistic; this.emit();
+    try {
+      await this.queueUpdate(s.uid, function(base){
+        const b = base || { n: s.nick, g: {}, u: 0 };
+        const m = mergeEntries(b, { n: s.nick, g: upd, u: Date.now() });
+        m.u = Math.max(Date.now(), (b.u || 0) + 1);
+        return m;
+      });
+    } catch (e) {}
+  },
+
+  /* Аккаунты лежат в 16 шардах acc-0…acc-f (по первому символу uid), чтобы не упираться в лимит 64 КБ. */
+  async getAccount(uid){
+    if (!isUid(uid)) return null;
+    const map = parseShard(await cloudGet(shardFor(uid)));
+    return map[uid] || null;
+  },
+  queueShardUpdate(shard, uid, mutate){
+    const self = this;
+    const prev = this._shardQueues[shard] || Promise.resolve();
+    const run = function(){ return self.updateShard(shard, uid, mutate); };
+    const p = prev.catch(function(){}).then(run);
+    this._shardQueues[shard] = p.catch(function(){});
+    return p;
+  },
+  async updateShard(shard, uid, mutate){
+    let carry = null;
+    for (let attempt = 0; attempt < 5; attempt++) {
+      let map;
+      try { map = parseShard(await cloudGet(shard)); }
+      catch (e) { if (attempt === 4) throw e; await sleep(350 * (attempt + 1)); continue; }
+      if (carry) {
+        Object.keys(carry).forEach(function(k){
+          if (k === uid) return;
+          map[k] = map[k] || carry[k];
+        });
+      }
+      const next = mutate(map[uid] || null);
+      if (next) map[uid] = next; else delete map[uid];
+      try { await cloudSet(shard, { v: 1, u: map }); }
+      catch (e) { if (attempt === 4) throw e; await sleep(350 * (attempt + 1)); continue; }
+      let after = null;
+      try { after = parseShard(await cloudGet(shard)); } catch (e) {}
+      if (!after) return next || null;
+      const lost = {}; let lostAny = false;
+      Object.keys(map).forEach(function(k){
+        if (k === uid) return;
+        if (!after[k] || after[k].c < map[k].c) { lost[k] = map[k]; lostAny = true; }
+      });
+      const ownOk = next ? (after[uid] && after[uid].h === next.h && after[uid].c === next.c) : !after[uid];
+      if (ownOk && !lostAny) return after[uid] || next || null;
+      carry = lostAny ? lost : carry;
+    }
+    throw new Error('Не удалось сохранить данные аккаунта');
+  }
+};
+
+const Auth = {
+  session: store.get('gz_session', null),
+  _listeners: [],
+  onChange(fn){ this._listeners.push(fn); },
+  emit(){ this._listeners.forEach(function(fn){ try { fn(); } catch (e) {} }); },
+  setSession(s){
+    this.session = s;
+    if (s) store.set('gz_session', s);
+    else { try { localStorage.removeItem('gz_session'); } catch (e) {} }
+    this.emit();
+  },
+  uidFor(nl){ return sha256Hex('igroteka:' + nl).then(function(h){ return h.slice(0, 48); }); },
+  record(){ return this.session ? Cloud.users[this.session.uid] : null; },
+  async register(nick, pass){
+    const err = validateNick(nick) || validatePass(pass); if (err) throw new Error(err);
+    if (!window.crypto || !crypto.subtle) throw new Error('Браузер не поддерживает шифрование. Откройте сайт по https.');
+    await Cloud.whenSynced();
+    if (Cloud.status === 'offline') throw new Error('Нет связи с облаком. Проверьте интернет и попробуйте снова.');
+    const n = cleanNick(nick), uid = await this.uidFor(n.toLowerCase());
+    let existing = null;
+    try { existing = await Cloud.getAccount(uid); }
+    catch (e) { throw new Error('Нет связи с облаком. Проверьте интернет и попробуйте снова.'); }
+    if (existing || Cloud.users[uid]) throw new Error('Этот ник уже занят. Войдите или выберите другой.');
+    const salt = randomHex(16);
+    const h = await pbkdf2Hex(pass, salt, 120000);
+    const now = Date.now();
+    const rec = { v: 1, n: n, h: h, s: salt, it: 120000, c: now };
+    const shard = shardFor(uid);
+    let conflict = false;
+    try {
+      await Cloud.queueShardUpdate(shard, uid, function(base){
+        conflict = !!base;
+        if (base) return base;
+        return rec;
+      });
+    } catch (e) { throw new Error('Не удалось создать аккаунт. Попробуйте ещё раз.'); }
+    if (conflict) throw new Error('Этот ник уже занят. Войдите или выберите другой.');
+    try {
+      await Cloud.queueUpdate(uid, function(){ return { n: n, g: {}, u: Date.now() }; });
+    } catch (e) {
+      try {
+        await Cloud.queueShardUpdate(shard, uid, function(base){
+          return (base && base.h === rec.h && base.c === rec.c) ? null : base;
+        });
+      } catch (e2) {}
+      throw new Error('Не удалось создать аккаунт. Попробуйте ещё раз.');
+    }
+    this.setSession({ nick: n, uid: uid });
+    await Cloud.mergeLocal();
+    return rec;
+  },
+  async login(nick, pass){
+    if (!cleanNick(nick)) throw new Error('Введите ник.');
+    if (!pass) throw new Error('Введите пароль.');
+    if (!window.crypto || !crypto.subtle) throw new Error('Браузер не поддерживает шифрование. Откройте сайт по https.');
+    await Cloud.whenSynced();
+    if (Cloud.status === 'offline') throw new Error('Нет связи с облаком. Проверьте интернет и попробуйте снова.');
+    const n = cleanNick(nick), uid = await this.uidFor(n.toLowerCase());
+    let rec = null;
+    try { rec = await Cloud.getAccount(uid); }
+    catch (e) { throw new Error('Нет связи с облаком. Проверьте интернет и попробуйте снова.'); }
+    if (!rec) throw new Error('Игрок с таким ником не найден. Зарегистрируйтесь.');
+    const h = await pbkdf2Hex(pass, rec.s, rec.it || 120000);
+    if (h !== rec.h) throw new Error('Неверный пароль.');
+    this.setSession({ nick: rec.n || n, uid: uid });
+    if (!Cloud.users[uid]) {
+      const nickName = rec.n || n;
+      try {
+        await Cloud.queueUpdate(uid, function(base){
+          if (base) return base;
+          return { n: nickName, g: {}, u: Date.now() };
+        });
+      } catch (e) {}
+    }
+    await Cloud.mergeLocal();
+    return rec;
+  },
+  logout(){ this.setSession(null); toast('Вы вышли из аккаунта'); }
+};
+if (Auth.session && !Auth.session.uid) { try { localStorage.removeItem('gz_session'); } catch (e) {} Auth.session = null; }
+
 /* ===================== ОБОЛОЧКА ===================== */
 const OVERLAY = $('#overlay'), STAGE = $('#stage'), TITLE = $('#gameTitle');
 let cleanupCurrent = null;
@@ -915,7 +1457,7 @@ function closeGame(){
   runCleanup();
   clearOver(STAGE);
   OVERLAY.classList.add('hidden');
-  document.body.classList.remove('locked');
+  syncBodyLock();
   refreshBests();
 }
 function refreshBests(){
@@ -947,18 +1489,227 @@ function renderCards(){
   refreshBests();
 }
 
+/* ---------- аккаунт и рейтинг: интерфейс ---------- */
+const authOverlay = $('#authOverlay'), boardOverlay = $('#boardOverlay');
+let authMode = 'login', authBusy = false, toastTimer = null, boardCat = 'total';
+
+function toast(msg){
+  const t = $('#toast'); if (!t) return;
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ t.classList.remove('show'); }, 2600);
+}
+function syncBodyLock(){
+  const busy = !OVERLAY.classList.contains('hidden') || !authOverlay.classList.contains('hidden') || !boardOverlay.classList.contains('hidden');
+  document.body.classList.toggle('locked', busy);
+}
+function updateAuthUI(){
+  const s = Auth.session, authBtn = $('#authBtn'), box = $('#userBox'), chip = $('#userChip');
+  if (!s) { authBtn.classList.remove('hidden'); box.classList.add('hidden'); return; }
+  authBtn.classList.add('hidden'); box.classList.remove('hidden');
+  const rec = Auth.record();
+  const name = (rec && rec.n) || s.nick;
+  chip.textContent = '👤 ' + name;
+  chip.title = 'Вы вошли как ' + name;
+}
+
+const BOARD_CATS = {
+  total: {
+    value: function(g){ return gamePoints(g); },
+    fmt: function(v){ return v + ' очк.'; },
+    sub: function(){ return 'сумма очков по 5 играм'; },
+    valid: function(){ return true; }, dir: 'desc'
+  },
+  snake: {
+    value: function(g){ return +g.snake || 0; }, fmt: function(v){ return v + ' очк.'; },
+    sub: function(){ return 'лучший счёт в Змейке'; }, valid: function(g){ return (+g.snake || 0) > 0; }, dir: 'desc'
+  },
+  g2048: {
+    value: function(g){ return +g.g2048 || 0; }, fmt: function(v){ return v + ' очк.'; },
+    sub: function(){ return 'лучший счёт в 2048'; }, valid: function(g){ return (+g.g2048 || 0) > 0; }, dir: 'desc'
+  },
+  flappy: {
+    value: function(g){ return +g.flappy || 0; }, fmt: function(v){ return v + ' труб'; },
+    sub: function(){ return 'пройдено труб в Птичке'; }, valid: function(g){ return (+g.flappy || 0) > 0; }, dir: 'desc'
+  },
+  mem: {
+    value: function(g){ return +g.mem || 0; }, fmt: function(v){ return v + ' ход.'; },
+    sub: function(){ return 'меньше ходов — лучше'; }, valid: function(g){ return (+g.mem || 0) > 0; }, dir: 'asc'
+  },
+  ttt: {
+    value: function(g){ return +g.ttt || 0; }, fmt: function(v){ return v + ' побед'; },
+    sub: function(){ return 'побед над компьютером'; }, valid: function(g){ return (+g.ttt || 0) > 0; }, dir: 'desc'
+  }
+};
+
+function renderBoard(){
+  const list = $('#boardList'), status = $('#boardStatus'), hint = $('#boardHint');
+  if (!list) return;
+  if (Cloud.status === 'offline') status.textContent = 'нет связи с облаком';
+  else if (!Cloud.synced) status.textContent = 'подключение…';
+  else status.textContent = 'игроков: ' + Object.keys(Cloud.users).length + (Cloud.anyUp() ? '' : ' · офлайн');
+  if (!Cloud.synced && Cloud.status !== 'offline') {
+    list.innerHTML = '<div class="board-empty">⏳ Загружаем рейтинг…</div>';
+    return;
+  }
+  if (Cloud.status === 'offline') {
+    list.innerHTML = '<div class="board-empty">⚠️ Нет связи с облаком.<br>Проверьте интернет — рейтинг загрузится автоматически при подключении.</div>';
+    return;
+  }
+  const cat = BOARD_CATS[boardCat] || BOARD_CATS.total;
+  const s = Auth.session;
+  const rows = Object.keys(Cloud.users).map(function(uid){
+    const rec = Cloud.users[uid], g = rec.g || {};
+    return { uid: uid, name: rec.n || 'Игрок', g: g, val: cat.value(g) };
+  }).filter(function(r){ return cat.valid(r.g); });
+  rows.sort(function(a, b){
+    if (a.val !== b.val) return cat.dir === 'asc' ? a.val - b.val : b.val - a.val;
+    const d = gamePoints(b.g) - gamePoints(a.g);
+    return d !== 0 ? d : a.name.localeCompare(b.name, 'ru');
+  });
+  if (!rows.length) {
+    const msg = boardCat === 'total'
+      ? 'Пока никто не зарегистрировался.<br>Станьте первым — нажмите «Войти» → «Регистрация».'
+      : 'В этой игре пока нет рекордов.<br>Сыграйте и станьте первым!';
+    list.innerHTML = '<div class="board-empty">' + msg + '</div>';
+  } else {
+    let html = '';
+    rows.forEach(function(r, i){
+      const place = i + 1;
+      const medal = place === 1 ? '🥇' : place === 2 ? '🥈' : place === 3 ? '🥉' : place;
+      const isMe = s && s.uid === r.uid;
+      const cls = 'board-row' + (isMe ? ' me' : '') + (place <= 3 ? ' top' + place : '');
+      html += '<div class="' + cls + '">' +
+        '<div class="board-rank">' + medal + '</div>' +
+        '<div class="board-name">' + escapeHtml(r.name) + (isMe ? '<span class="board-me-tag">вы</span>' : '') +
+          '<small>' + escapeHtml(cat.sub(r.g, r.val)) + '</small></div>' +
+        '<div class="board-val">' + cat.fmt(r.val) + '</div>' +
+      '</div>';
+    });
+    list.innerHTML = html;
+  }
+  if (hint) {
+    if (s) {
+      const rec = Auth.record();
+      hint.textContent = 'Вы играете как ' + ((rec && rec.n) || s.nick) + '. Новые рекорды автоматически попадают в таблицу.';
+    } else {
+      hint.textContent = 'Вы играете как гость. Войдите или зарегистрируйтесь, чтобы попасть в рейтинг.';
+    }
+  }
+}
+function openBoard(){
+  boardOverlay.classList.remove('hidden');
+  document.body.classList.add('locked');
+  renderBoard();
+  Cloud.refresh();
+}
+function closeBoard(){ boardOverlay.classList.add('hidden'); syncBodyLock(); }
+
+function setAuthMode(mode){
+  authMode = mode;
+  $$('#authTabs button').forEach(function(b){ b.classList.toggle('active', b.dataset.mode === mode); });
+  $('#authTitle').textContent = mode === 'register' ? 'Регистрация' : 'Вход в аккаунт';
+  const btn = $('#authSubmit');
+  btn.disabled = false;
+  btn.textContent = mode === 'register' ? 'Зарегистрироваться' : 'Войти';
+  $('#authPass').setAttribute('autocomplete', mode === 'register' ? 'new-password' : 'current-password');
+  const errEl = $('#authError'); errEl.textContent = ''; errEl.className = 'auth-error';
+}
+function openAuth(mode){
+  setAuthMode(mode || 'login');
+  authOverlay.classList.remove('hidden');
+  document.body.classList.add('locked');
+  if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    setTimeout(function(){ const el = $('#authNick'); if (el && !el.value) el.focus(); }, 60);
+  }
+}
+function closeAuth(){ authOverlay.classList.add('hidden'); syncBodyLock(); }
+
+async function submitAuth(e){
+  if (e) e.preventDefault();
+  if (authBusy) return;
+  const nick = $('#authNick').value, pass = $('#authPass').value;
+  const errEl = $('#authError'); errEl.className = 'auth-error'; errEl.textContent = '';
+  const btn = $('#authSubmit');
+  authBusy = true; btn.disabled = true;
+  btn.textContent = authMode === 'register' ? 'Создаём аккаунт…' : 'Проверяем…';
+  try {
+    if (authMode === 'register') await Auth.register(nick, pass);
+    else await Auth.login(nick, pass);
+    const s = Auth.session;
+    const rec = Auth.record();
+    errEl.className = 'auth-error ok';
+    errEl.textContent = authMode === 'register' ? 'Аккаунт создан! Вы вошли как ' + s.nick : 'С возвращением, ' + s.nick + '!';
+    toast((authMode === 'register' ? '🎉 Аккаунт создан: ' : '👋 С возвращением, ') + s.nick + '!');
+    $('#authPass').value = '';
+    authBusy = false;
+    setTimeout(function(){ closeAuth(); if (rec && rec.g && gamePoints(rec.g) === 0) toast('Играйте — ваши рекорды появятся в рейтинге'); }, 650);
+  } catch (err) {
+    errEl.textContent = (err && err.message) ? err.message : 'Что-то пошло не так. Попробуйте ещё раз.';
+    btn.disabled = false;
+    btn.textContent = authMode === 'register' ? 'Зарегистрироваться' : 'Войти';
+    authBusy = false;
+  }
+}
+
+/* ---------- обработчики ---------- */
 $('#backBtn').addEventListener('click', closeGame);
-$('#logoLink').addEventListener('click', e => {
+$('#boardBtn').addEventListener('click', openBoard);
+$('#heroBoardBtn').addEventListener('click', openBoard);
+$('#boardCloseBtn').addEventListener('click', closeBoard);
+$('#boardTabs').addEventListener('click', function(e){
+  const b = e.target.closest('button[data-cat]'); if (!b) return;
+  boardCat = b.dataset.cat;
+  $$('#boardTabs button').forEach(function(x){ x.classList.toggle('active', x === b); });
+  renderBoard(); b.blur();
+});
+$('#authBtn').addEventListener('click', function(){ openAuth('login'); });
+$('#authCloseBtn').addEventListener('click', closeAuth);
+$('#authTabs').addEventListener('click', function(e){
+  const b = e.target.closest('button[data-mode]'); if (!b) return;
+  setAuthMode(b.dataset.mode); b.blur();
+  if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) { const el = $('#authNick'); if (el) el.focus(); }
+});
+$('#authForm').addEventListener('submit', submitAuth);
+$('#logoutBtn').addEventListener('click', function(){ Auth.logout(); });
+$('#heroPlayBtn').addEventListener('click', function(){
+  const grid = $('#gameGrid'); if (grid) grid.scrollIntoView({ behavior: 'smooth', block: 'start' });
+});
+function onBackdropDown(ov, closeFn){ ov.addEventListener('mousedown', function(e){ if (e.target === ov) closeFn(); }); }
+onBackdropDown(authOverlay, closeAuth);
+onBackdropDown(boardOverlay, closeBoard);
+$('#logoLink').addEventListener('click', function(e){
   e.preventDefault();
   if (!OVERLAY.classList.contains('hidden')) closeGame();
+  if (!authOverlay.classList.contains('hidden')) closeAuth();
+  if (!boardOverlay.classList.contains('hidden')) closeBoard();
   window.scrollTo({ top: 0, behavior: 'smooth' });
 });
-window.addEventListener('keydown', e => {
-  if (e.key === 'Escape' && !OVERLAY.classList.contains('hidden')) closeGame();
+window.addEventListener('keydown', function(e){
+  if (e.key !== 'Escape') return;
+  if (!OVERLAY.classList.contains('hidden')) closeGame();
+  else if (!authOverlay.classList.contains('hidden')) closeAuth();
+  else if (!boardOverlay.classList.contains('hidden')) closeBoard();
 });
+
+Cloud.onChange(function(){
+  updateAuthUI();
+  if (!boardOverlay.classList.contains('hidden')) renderBoard();
+});
+Auth.onChange(function(){ updateAuthUI(); });
 
 hud.init();
 renderCards();
+updateAuthUI();
+renderBoard();
+Cloud.init();
+Cloud.whenSynced().then(function(){
+  if (Auth.session) {
+    if (Auth.record()) Cloud.mergeLocal();
+    updateAuthUI();
+  }
+  if (!boardOverlay.classList.contains('hidden')) renderBoard();
+});
 })();
 </script>
 </body>
