@@ -1,7 +1,37 @@
 {
- "entries": {},
+ "entries": {
+  "acc-1": {
+   "u": {
+    "1cae5eb742584f3d04eb439086ea0203d4dfa69633b2735b": {
+     "c": 1798620610582,
+     "h": "bca38edff2d65219338e7258cc1ff7fee9fefd61a596916c412323650a1dffcf",
+     "it": 120000,
+     "n": "zid1k",
+     "s": "baff51f8b9957a1d633331757444d5c5",
+     "v": 1
+    }
+   },
+   "v": 1
+  },
+  "lb": {
+   "users": {
+    "1cae5eb742584f3d04eb439086ea0203d4dfa69633b2735b": {
+     "g": {
+      "flappy": 23,
+      "g2048": 1600,
+      "mem": 19,
+      "snake": 90,
+      "ttt": 3
+     },
+     "n": "zid1k",
+     "u": 1798620703694
+    }
+   },
+   "v": 1
+  }
+ },
  "namespace": "igroteka-main-7f3c9a2e",
- "savedAt": "2026-12-30T08:16:05Z",
+ "savedAt": "2026-12-31T04:11:55Z",
  "service": "mantledb",
  "version": 2
 }
